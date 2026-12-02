@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { PageHeader } from '../shared/page-header';
 import { Reveal } from '../shared/reveal';
 import { Icon } from '../shared/icon';
@@ -13,6 +13,11 @@ interface OfficeText {
 interface Office extends OfficeText {
   phones: string[];
 }
+
+type SendStatus = 'idle' | 'sending' | 'success' | 'error';
+
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = '35da4b12-131d-4e41-8e4a-15eb1030125a';
 
 const OFFICE_PHONES: string[][] = [
   ['+966 114040315', '+966 507471935'],
@@ -36,15 +41,42 @@ export class Contact {
 
   protected readonly contactEmail = 'info@zetalentss.com';
 
-  protected onSubmit(event: Event, name: string, email: string, phone: string, message: string): void {
+  protected readonly status = signal<SendStatus>('idle');
+
+  protected async onSubmit(event: Event): Promise<void> {
     event.preventDefault();
-    const subject = encodeURIComponent(
+    if (this.status() === 'sending') return;
+
+    const form = event.target as HTMLFormElement;
+    const formData = new FormData(form);
+    const name = String(formData.get('name') ?? '').trim();
+
+    formData.append('access_key', WEB3FORMS_ACCESS_KEY);
+    formData.append(
+      'subject',
       this.i18n.translate('contact.mailSubject', {
         name: name || this.i18n.translate('contact.aVisitor'),
       }),
     );
-    const contactLine = [name, email, phone].filter(Boolean).join(' — ');
-    const body = encodeURIComponent(`${message}\n\n${contactLine}`);
-    window.location.href = `mailto:${this.contactEmail}?subject=${subject}&body=${body}`;
+    formData.append('from_name', 'Zetalent Website');
+
+    this.status.set('sending');
+    try {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: formData,
+      });
+      const data = await response.json().catch(() => null);
+
+      if (response.ok && data?.success !== false) {
+        this.status.set('success');
+        form.reset();
+      } else {
+        this.status.set('error');
+      }
+    } catch {
+      this.status.set('error');
+    }
   }
 }

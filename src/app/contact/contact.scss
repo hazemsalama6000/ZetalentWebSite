@@ -96,6 +96,18 @@
   margin-top: 14px;
   font-size: 0.82rem;
   color: var(--text-faint);
+
+  &.success {
+    color: #1f8a4c;
+  }
+
+  &.error {
+    color: #c0392b;
+  }
+}
+
+.botcheck {
+  display: none;
 }
 
 /* ---------- Offices ---------- */

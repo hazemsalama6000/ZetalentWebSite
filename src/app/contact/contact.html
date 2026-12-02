@@ -7,36 +7,43 @@
     </app-page-header>
 
     <div class="contact-body">
-      <form class="contact-form" appReveal [revealDelay]="200" (submit)="onSubmit($event, nameInput.value, emailInput.value, phoneInput.value, messageInput.value)">
+      <form class="contact-form" appReveal [revealDelay]="200" (submit)="onSubmit($event)">
+        <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <span class="form-label">{{ 'contact.formLabel' | translate }}</span>
 
         <div class="field">
           <label for="name">{{ 'contact.nameLabel' | translate }}</label>
-          <input id="name" #nameInput name="name" type="text" required [placeholder]="'contact.namePlaceholder' | translate" />
+          <input id="name" name="name" type="text" required [placeholder]="'contact.namePlaceholder' | translate" />
         </div>
 
         <div class="field-row">
           <div class="field">
             <label for="email">{{ 'contact.emailLabel' | translate }}</label>
-            <input id="email" #emailInput name="email" type="email" required dir="ltr" [placeholder]="'contact.emailPlaceholder' | translate" />
+            <input id="email" name="email" type="email" required dir="ltr" [placeholder]="'contact.emailPlaceholder' | translate" />
           </div>
 
           <div class="field">
             <label for="phone">{{ 'contact.phoneLabel' | translate }}</label>
-            <input id="phone" #phoneInput name="phone" type="tel" dir="ltr" [placeholder]="'contact.phonePlaceholder' | translate" />
+            <input id="phone" name="phone" type="tel" dir="ltr" [placeholder]="'contact.phonePlaceholder' | translate" />
           </div>
         </div>
 
         <div class="field">
           <label for="message">{{ 'contact.messageLabel' | translate }}</label>
-          <textarea id="message" #messageInput name="message" rows="5" required [placeholder]="'contact.messagePlaceholder' | translate"></textarea>
+          <textarea id="message" name="message" rows="5" required [placeholder]="'contact.messagePlaceholder' | translate"></textarea>
         </div>
 
-        <button class="btn btn-primary" type="submit">
-          {{ 'contact.sendButton' | translate }}
+        <button class="btn btn-primary" type="submit" [disabled]="status() === 'sending'">
+          {{ (status() === 'sending' ? 'contact.sendingButton' : 'contact.sendButton') | translate }}
           <app-icon iconName="send" class="btn-icon" />
         </button>
-        <p class="form-note">{{ 'contact.formNote' | translate }}</p>
+        <p class="form-note" [class.success]="status() === 'success'" [class.error]="status() === 'error'" aria-live="polite">
+          @switch (status()) {
+            @case ('success') { {{ 'contact.sendSuccess' | translate }} }
+            @case ('error') { {{ 'contact.sendError' | translate }} }
+            @default { {{ 'contact.formNote' | translate }} }
+          }
+        </p>
       </form>
 
       <div class="offices">
